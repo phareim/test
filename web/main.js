@@ -17,6 +17,7 @@ const MODELS = [
 const LABELS = [
   { text: "Pixal3D · 7 min", x: 0.6, y: 2.5, z: -3.4, cls: "a" },
   { text: "TRELLIS.2 · 2 t 55 min", x: 3.4, y: 2.5, z: -2.2, cls: "b" },
+  { text: "Retro Rocket · Colab + Drive", x: -3.5, y: 2.6, z: -2.5, cls: "a" },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -112,6 +113,17 @@ async function main() {
     }
     done++;
     $("load").textContent = done < MODELS.length ? `Laster modeller ${done}/${MODELS.length}` : "Dra for å rotere, rull eller knip for å zoome";
+  }
+
+  // Load Drive-backed 3D artifact via Adminland (requires active .phareim.no Reader session).
+  try {
+    const res = await fetch("https://adminland.phareim.no/api/drive/file/1CmkVqCTrQQ55Rpk5fNkEs8iX0EvrrQ-U", { credentials: "include" });
+    if (res.ok) {
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      app.add_model(bytes, -3.5, -2.5, 2.5, 0.3, false);
+    }
+  } catch (e) {
+    console.warn("Drive artifact skipped:", e);
   }
 }
 
